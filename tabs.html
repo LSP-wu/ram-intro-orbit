@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intro Briefing Tabs</title>
+<style>
+    :root {
+      /* 如果和你的 Dashboard 底色略有色差，改成你画布的实际色号即可 */
+      --bg: #0F1117;
+      --card-bg: #1A1D24;
+      --tab-bar-bg: #14171F;
+      --border: #2D333B;
+      --text-main: #F3F4F6;
+      --text-body: #D1D5DB;
+      --text-sub: #9CA3AF;
+      --cyan: #38BDF8;
+      --amber: #FB923C;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text-main);
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+    }
+
+    .wrapper {
+      width: 100%;
+      height: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 8px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    /* 顶部横向 Tab 切换条 */
+    .tab-bar {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--tab-bar-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px;
+    }
+
+    .tab-btn {
+      position: relative;
+      z-index: 2;
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      font-size: clamp(14px, 1.45vw, 17px);
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      padding: 12px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: color 0.25s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tab-btn:hover { color: var(--text-main); }
+
+    .tab-btn.active { color: #0B1120; }
+
+    /* 丝滑移动的亮青色滑块背景 */
+    .tab-slider {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      width: calc((100% - 22px) / 3);
+      height: calc(100% - 10px);
+      background: linear-gradient(135deg, #38BDF8, #0EA5E9);
+      border-radius: 7px;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 1;
+    }
+
+    /* 内容主卡片 */
+    .panel-box {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: clamp(18px, 2.5vh, 28px) clamp(22px, 3vw, 36px);
+      display: flex;
+      align-items: center;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      overflow-y: auto;
+    }
+
+    .panel {
+      display: none;
+      width: 100%;
+      animation: fadeSlide 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .panel.active { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-tag {
+      display: inline-block;
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 10px;
+    }
+
+    .panel-text {
+      font-size: clamp(20px, 1.55vw, 19px);
+      line-height: 1.65;
+      color: var(--text-body);
+    }
+
+    .highlight {
+      color: var(--amber);
+      font-weight: 600;
+    }
+
+    /* 四项决策网格 */
+    .decision-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px 18px;
+      margin-top: 14px;
+    }
+
+    .decision-item {
+      background: rgba(15, 17, 23, 0.55);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--cyan);
+      border-radius: 6px;
+      padding: 14px 18px;
+      font-size: clamp(14.5px, 1.35vw, 17px);
+      line-height: 1.48;
+      color: var(--text-body);
+    }
+
+    .decision-item b {
+      color: var(--cyan);
+      letter-spacing: 0.3px;
+    }
+
+    /* 五章节路线胶囊 */
+    .flow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0 14px;
+    }
+
+    .step-pill {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--text-main);
+      font-size: clamp(18.5px, 1.45vw, 20px);
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+    }
+
+    .arrow {
+      color: var(--text-sub);
+      font-size: 15px;
+    }
+
+    .tip-box {
+      background: rgba(251, 146, 60, 0.08);
+      border: 1px solid rgba(251, 146, 60, 0.25);
+      border-radius: 8px;
+      padding: 11px 15px;
+      font-size: clamp(14.5px, 1.35vw, 17px);
+      line-height: 1.55;
+      color: var(--text-body);
+    }
+
+    .tip-box b { color: var(--amber); }
+  </style>
+<body>
+  <div class="wrapper">
+    <div class="tab-bar" role="tablist">
+      <div class="tab-slider" id="slider"></div>
+      <button class="tab-btn active" data-index="0" role="tab">1. THE BUSINESS CHALLENGE</button>
+      <button class="tab-btn" data-index="1" role="tab">2. WHO THIS BRIEFING IS FOR</button>
+      <button class="tab-btn" data-index="2" role="tab">3. HOW TO USE THIS STORY</button>
+    </div>
+
+    <div class="panel-box">
+      <!-- Tab 1 -->
+      <div class="panel active" id="panel-0">
+        <div class="panel-tag">Market Volatility &amp; CAPEX Exposure</div>
+        <p class="panel-text">
+          Unlike steadily depreciating tech components, consumer and workstation DRAM behaves as a violently cyclical commodity. Over the past decade, retail memory prices swung from <span class="highlight">$2.60/GB troughs</span> to <span class="highlight">nearly $20/GB peaks</span>. Misjudging purchase timing, platform generation, or regional sourcing can inflate enterprise hardware CAPEX by hundreds of dollars per workstation—and tens of thousands across fleet upgrades.
+        </p>
+      </div>
+
+      <!-- Tab 2 -->
+      <div class="panel" id="panel-1">
+        <div class="panel-tag">Target Audience &amp; Financial Decisions</div>
+        <p class="panel-text">
+          Designed for IT Procurement Managers, Custom PC System Integrators, and Studio Hardware Budget Owners (as well as enthusiast builders). This interactive briefing converts ten years of multi-country retail pricing into four concrete financial decisions:
+        </p>
+        <div class="decision-grid">
+          <div class="decision-item"><b>WHEN</b> to lock in inventory across boom-bust cycles</div>
+          <div class="decision-item"><b>WHAT</b> generation (DDR4 vs. DDR5) delivers lower $/GB cost</div>
+          <div class="decision-item"><b>WHERE</b> regional taxes and FX shocks inflate local budgets</div>
+          <div class="decision-item"><b>HOW MUCH</b> a mistimed bulk purchase costs in USD</div>
+        </div>
+      </div>
+
+      <!-- Tab 3 -->
+      <div class="panel" id="panel-2">
+        <div class="panel-tag">Analytical Roadmap &amp; Navigation</div>
+        <p class="panel-text">Follow the 5 analytical chapters from global macro trends down to a live budget calculator:</p>
+        <div class="flow-row">
+          <span class="step-pill">1. Macro Cycles</span><span class="arrow">→</span>
+          <span class="step-pill">2. DDR5 Inversion</span><span class="arrow">→</span>
+          <span class="step-pill">3. Regional Tax</span><span class="arrow">→</span>
+          <span class="step-pill">4. FX Amplifier</span><span class="arrow">→</span>
+          <span class="step-pill">5. Decision Simulator</span>
+        </div>
+        <div class="tip-box">
+          <b>Interactive Tip:</b> Hover over any mark for granular tooltips, click countries on maps or bar charts to filter/highlight linked views, and adjust capacity and kit sliders in Chapter 5 to stress-test your own procurement budget.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const buttons = document.querySelectorAll(".tab-btn");
+    const panels = document.querySelectorAll(".panel");
+    const slider = document.getElementById("slider");
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.index);
+
+        buttons.forEach((b) => b.classList.remove("active"));
+        panels.forEach((p) => p.classList.remove("active"));
+
+        btn.classList.add("active");
+        panels[idx].classList.add("active");
+
+        // 滑块精准平移到第 idx 个按钮位置
+        slider.style.transform = `translateX(calc(${idx * 100}% + ${idx * 6}px))`;
+      });
+    });
+  </script>
+</body>
+</html>
