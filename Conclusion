@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Strategic Procurement Playbook &amp; Analytical Limitations</title>
+  <style>
+    /* ============================================================
+       [样式区 1] 全局配色变量（与介绍页 tabs.html 完全一致）
+       如果嵌入 Tableau 后发现底色有轻微色差，只改 --bg 即可
+       ============================================================ */
+    :root {
+      --bg: #0F1117;          /* 画布底色 */
+      --card-bg: #1A1D24;     /* 主卡片底色 */
+      --sub-bg: #14171F;      /* 标签栏与嵌套子卡片底色 */
+      --border: #2D333B;      /* 卡片细边框 */
+      --text-main: #F3F4F6;   /* 主标题柔白 */
+      --text-body: #D1D5DB;   /* 正文浅灰白 */
+      --text-sub: #9CA3AF;    /* 辅助说明灰 */
+      --cyan: #38BDF8;        /* 行动建议 / 选中高亮青蓝 */
+      --amber: #FB923C;       /* 关键数字 / 局限性高亮琥珀橙 */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text-main);
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 页面主容器：居中对齐、留足呼吸感，适配 1200x650+ 仪表板无滚动条 */
+    .wrapper {
+      width: 100%;
+      height: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+      animation: fadeSlide 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* ============================================================
+       上半区：3 张商业行动建议卡 (Strategic Playbook)
+       ============================================================ */
+    .playbook-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 可调字号：上半区小标题 */
+    .section-tag {
+      font-size: clamp(12px, 1.05vw, 13.5px);
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+
+    .playbook-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .action-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--cyan);
+      border-radius: 10px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.25s ease;
+    }
+
+    .action-card:hover {
+      border-color: var(--cyan);
+    }
+
+    /* 可调字号：行动卡步骤标签 (01 · TIMING) */
+    .step-label {
+      font-size: clamp(11px, 0.95vw, 12.5px);
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+
+    /* 可调字号：行动卡标题 */
+    .card-title {
+      font-size: clamp(15.5px, 1.35vw, 17.5px);
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text-main);
+    }
+
+    /* 可调字号：行动卡正文 */
+    .card-body {
+      font-size: clamp(14px, 1.15vw, 15.5px);
+      line-height: 1.58;
+      color: var(--text-body);
+    }
+
+    .highlight {
+      color: var(--amber);
+      font-weight: 600;
+    }
+
+    /* ============================================================
+       下半区：与介绍页 tabs.html 同款的平滑切换面板
+       ============================================================ */
+    .lower-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 2 格横向切换胶囊条 */
+    .tab-bar {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      background: var(--sub-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px;
+    }
+
+    /* 可调字号：下半区切换按钮文字 */
+    .tab-btn {
+      position: relative;
+      z-index: 2;
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: clamp(13px, 1.15vw, 15px);
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      padding: 10px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: color 0.25s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+    }
+
+    .tab-btn.active {
+      color: #0B1120;
+    }
+
+    /* 丝滑移动的亮青色滑块背景 */
+    .tab-slider {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      width: calc((100% - 16px) / 2);
+      height: calc(100% - 10px);
+      background: linear-gradient(135deg, #38BDF8, #0EA5E9);
+      border-radius: 7px;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 1;
+    }
+
+    /* 下半区主内容框 */
+    .panel-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      min-height: 196px;
+      display: flex;
+      align-items: center;
+    }
+
+    .panel {
+      display: none;
+      width: 100%;
+      animation: fadeSlide 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 页签 1：3 张批判性局限子卡 */
+    .limit-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .limit-card {
+      background: var(--sub-bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--amber);
+      border-radius: 8px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: border-color 0.25s ease;
+    }
+
+    .limit-card:hover {
+      border-color: var(--amber);
+    }
+
+    /* 可调字号：局限性卡片标题 */
+    .limit-title {
+      font-size: clamp(14.5px, 1.2vw, 16px);
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* 可调字号：局限性卡片正文 */
+    .limit-body {
+      font-size: clamp(13.5px, 1.1vw, 14.5px);
+      line-height: 1.55;
+      color: var(--text-body);
+    }
+
+    /* 页签 2：5 张数据源外链卡片 */
+    .source-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .source-card {
+      background: var(--sub-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 14px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.25s ease;
+    }
+
+    .source-card:hover {
+      border-color: var(--cyan);
+    }
+
+    .source-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    /* 可调字号：数据源名称 */
+    .source-name {
+      font-size: clamp(14px, 1.15vw, 15.5px);
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .source-arrow {
+      color: var(--cyan);
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* 可调字号：数据源说明 */
+    .source-desc {
+      font-size: clamp(12.5px, 1vw, 13.5px);
+      line-height: 1.45;
+      color: var(--text-sub);
+    }
+
+    /* 小屏幕自适应（防止手机或窄框裁切） */
+    @media (max-width: 900px) {
+      html, body {
+        overflow-y: auto;
+      }
+      .wrapper {
+        height: auto;
+        justify-content: flex-start;
+      }
+      .playbook-grid,
+      .limit-grid {
+        grid-template-columns: 1fr;
+      }
+      .source-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .source-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrapper">
+
+    <!-- ============================================================ -->
+    <!-- [文本区 1] 上半区总标题 -->
+    <!-- ============================================================ -->
+    <section class="playbook-section" aria-label="Strategic Playbook">
+      <div class="section-tag">STRATEGIC PLAYBOOK &middot; IT &amp; HARDWARE BUYERS</div>
+
+      <div class="playbook-grid">
+
+        <!-- ============================================================ -->
+        <!-- [文本区 2-1] 行动建议卡片 1（周期择时） -->
+        <!-- ============================================================ -->
+        <article class="action-card">
+          <div class="step-label">01 &middot; TIMING</div>
+          <h2 class="card-title">Counter-Cyclical Buffering</h2>
+          <p class="card-body">
+            Avoid spot buying during supply squeezes (2018 Q1, 2025 Q4–2026 Q4). Pre-buy buffer stock when DDR5 dips below <span class="highlight">$3.50/GB</span> to beat standard vendor rebates.
+          </p>
+        </article>
+
+        <!-- ============================================================ -->
+        <!-- [文本区 2-2] 行动建议卡片 2（代际选择） -->
+        <!-- ============================================================ -->
+        <article class="action-card">
+          <div class="step-label">02 &middot; GENERATION</div>
+          <h2 class="card-title">Standardise on DDR5</h2>
+          <p class="card-body">
+            DDR5 premiums vanished—turning negative across all 7 markets in <span class="highlight">2025 Q3</span>. Default new builds to DDR5 to avoid paying a scarcity markup on aging DDR4.
+          </p>
+        </article>
+
+        <!-- ============================================================ -->
+        <!-- [文本区 2-3] 行动建议卡片 3（跨区与汇率） -->
+        <!-- ============================================================ -->
+        <article class="action-card">
+          <div class="step-label">03 &middot; REGION &amp; FX</div>
+          <h2 class="card-title">Benchmark US Floor &amp; Hedge FX</h2>
+          <p class="card-body">
+            Anchor vendor negotiations to <span class="highlight">US ex-tax pricing</span> while separating statutory VAT/GST. In high-FX markets like Japan, use USD contracts or FX buffers.
+          </p>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- [文本区 3] 下半区切换按钮文字 -->
+    <!-- ============================================================ -->
+    <section class="lower-section" aria-label="Limitations and Data Sources">
+      <div class="tab-bar" role="tablist">
+        <div class="tab-slider" id="slider"></div>
+        <button type="button" class="tab-btn active" data-index="0" role="tab" aria-selected="true">
+          1. ANALYTICAL LIMITATIONS
+        </button>
+        <button type="button" class="tab-btn" data-index="1" role="tab" aria-selected="false">
+          2. PRIMARY DATA SOURCES
+        </button>
+      </div>
+
+      <div class="panel-box">
+
+        <!-- 页签 1 内容：批判性局限讨论 -->
+        <div class="panel active" id="panel-0" role="tabpanel">
+          <div class="limit-grid">
+
+            <!-- ============================================================ -->
+            <!-- [文本区 4-1] 局限性卡片 1（税制口径差异） -->
+            <!-- ============================================================ -->
+            <article class="limit-card">
+              <h3 class="limit-title">Tax Basis Asymmetry</h3>
+              <p class="limit-body">
+                US and Canadian listings exclude sales tax, while UK, FR, DE, JP, and AU include <span class="highlight">10%–20% VAT/GST</span>—so Chapter 3 reflects both tax and channel margin.
+              </p>
+            </article>
+
+            <!-- ============================================================ -->
+            <!-- [文本区 4-2] 局限性卡片 2（澳洲缺货剔除） -->
+            <!-- ============================================================ -->
+            <article class="limit-card">
+              <h3 class="limit-title">Australia 2026 Q4 Stockout</h3>
+              <p class="limit-body">
+                Amazon AU flagship kits stocked out in 2026 Q4, leaving scalper outliers. Points were left null; Chapter 5 aligns Australia to verified <span class="highlight">2026 Q3</span> data.
+              </p>
+            </article>
+
+            <!-- ============================================================ -->
+            <!-- [文本区 4-3] 局限性卡片 3（零售与企业价差） -->
+            <!-- ============================================================ -->
+            <article class="limit-card">
+              <h3 class="limit-title">Retail Proxy vs. B2B Contracts</h3>
+              <p class="limit-body">
+                Public retail kits closely mirror upstream DRAM cycles, though large enterprise buyers may still secure private volume discounts not visible in retail feeds.
+              </p>
+            </article>
+
+          </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- [文本区 5] 数据源外链卡片（增删链接或改说明都在这里改） -->
+        <!-- 注意：所有链接必须保留 target="_blank" rel="noopener noreferrer" -->
+        <!-- ============================================================ -->
+        <div class="panel" id="panel-1" role="tabpanel">
+          <div class="source-grid">
+
+            <a class="source-card" href="https://dam.stanford.edu/memory-prices.html" target="_blank" rel="noopener noreferrer">
+              <div class="source-top">
+                <span class="source-name">Stanford DAM</span>
+                <span class="source-arrow" aria-hidden="true">&#8599;</span>
+              </div>
+              <p class="source-desc">US Retail Benchmark</p>
+            </a>
+
+            <a class="source-card" href="https://fred.stlouisfed.org" target="_blank" rel="noopener noreferrer">
+              <div class="source-top">
+                <span class="source-name">FRED (Federal Reserve)</span>
+                <span class="source-arrow" aria-hidden="true">&#8599;</span>
+              </div>
+              <p class="source-desc">Historical Exchange Rates</p>
+            </a>
+
+            <a class="source-card" href="https://keepa.com" target="_blank" rel="noopener noreferrer">
+              <div class="source-top">
+                <span class="source-name">Keepa</span>
+                <span class="source-arrow" aria-hidden="true">&#8599;</span>
+              </div>
+              <p class="source-desc">International Amazon History</p>
+            </a>
+
+            <a class="source-card" href="https://camelcamelcamel.com" target="_blank" rel="noopener noreferrer">
+              <div class="source-top">
+                <span class="source-name">CamelCamelCamel</span>
+                <span class="source-arrow" aria-hidden="true">&#8599;</span>
+              </div>
+              <p class="source-desc">Retail Price Tracking</p>
+            </a>
+
+            <a class="source-card" href="https://web.archive.org" target="_blank" rel="noopener noreferrer">
+              <div class="source-top">
+                <span class="source-name">Wayback / MSY Archive</span>
+                <span class="source-arrow" aria-hidden="true">&#8599;</span>
+              </div>
+              <p class="source-desc">Historical AU Snapshots</p>
+            </a>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* 下半区 2 格 Tab 平滑切换逻辑（与介绍页 tabs.html 保持一致） */
+    (function () {
+      try {
+        var buttons = document.querySelectorAll(".tab-btn");
+        var panels = document.querySelectorAll(".panel");
+        var slider = document.getElementById("slider");
+
+        buttons.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var idx = Number(btn.getAttribute("data-index"));
+
+            buttons.forEach(function (b) {
+              b.classList.remove("active");
+              b.setAttribute("aria-selected", "false");
+            });
+            panels.forEach(function (p) {
+              p.classList.remove("active");
+            });
+
+            btn.classList.add("active");
+            btn.setAttribute("aria-selected", "true");
+            panels[idx].classList.add("active");
+
+            /* 滑块精准平移到第 idx 个按钮位置 */
+            slider.style.transform = "translateX(calc(" + (idx * 100) + "% + " + (idx * 6) + "px))";
+          });
+        });
+      } catch (err) {
+        if (window.console && console.error) {
+          console.error("Tab switcher error:", err);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
