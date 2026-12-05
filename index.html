@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RAM Scope Orbit</title>
+  <title>RAM Scope Orbit with Globe</title>
   <style>
     :root {
-      /* 如果嵌入后发现底色和你的 Dashboard 略有色差，改这里即可 */
+      /* 如果和你的 Dashboard 底色有轻微色差，改这里的色号即可 */
       --bg: #0F1117;
       --card-bg: #1A1D24;
       --border: #2D333B;
@@ -40,21 +40,54 @@
       top: 50%;
       transform: translate(-50%, -50%);
       border-radius: 50%;
-      border: 1px dashed rgba(56, 189, 248, 0.18);
+      border: 1px dashed rgba(56, 189, 248, 0.2);
       pointer-events: none;
+      z-index: 1;
+    }
+
+    /* 居中地球容器：z-index 固定在 11，让后方卡片(<11)从背后穿，前方卡片(>11)从前面过 */
+    #earth-wrap {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: clamp(86px, 48vh, 132px);
+      height: clamp(86px, 48vh, 132px);
+      z-index: 11;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.28));
+    }
+
+    #earth-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* 地球陆地无缝水平自转动画 */
+    .globe-spin {
+      animation: earthSpin 18s linear infinite;
+    }
+
+    @keyframes earthSpin {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-180px); }
     }
 
     .card {
       position: absolute;
       left: 50%;
       top: 50%;
-      width: clamp(230px, 28vw, 320px);
-      padding: 14px 18px;
-      background: var(--card-bg);
+      width: clamp(220px, 26vw, 310px);
+      padding: 13px 17px;
+      background: rgba(26, 29, 36, 0.94);
       border: 1px solid var(--border);
       border-radius: 10px;
       text-align: center;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
       transition: border-color 0.25s ease, box-shadow 0.25s ease;
       cursor: default;
       will-change: transform, opacity;
@@ -62,14 +95,14 @@
 
     .card:hover {
       border-color: var(--cyan);
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.22);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.28);
     }
 
     .card-title {
-      font-size: clamp(15px, 1.5vw, 19px);
+      font-size: clamp(14px, 1.45vw, 18px);
       font-weight: 700;
       letter-spacing: 0.2px;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
 
     .cyan  { color: var(--cyan); }
@@ -77,7 +110,7 @@
     .light { color: var(--text-main); }
 
     .card-desc {
-      font-size: clamp(11px, 1vw, 12.5px);
+      font-size: clamp(11px, 0.98vw, 12.5px);
       line-height: 1.45;
       color: var(--text-sub);
     }
@@ -86,6 +119,74 @@
 <body>
   <div id="stage">
     <div id="orbit-ring"></div>
+
+    <!-- 中央自转科技风地球 -->
+    <div id="earth-wrap">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="Global Markets">
+        <defs>
+          <clipPath id="globe-clip">
+            <circle cx="50" cy="50" r="45" />
+          </clipPath>
+          <!-- 深海球体底色渐变 -->
+          <radialGradient id="ocean-grad" cx="35%" cy="32%" r="70%">
+            <stop offset="0%" stop-color="#1D4E7A" />
+            <stop offset="55%" stop-color="#0F2640" />
+            <stop offset="100%" stop-color="#081322" />
+          </radialGradient>
+          <!-- 球体边缘暗部立体阴影 -->
+          <radialGradient id="sphere-shade" cx="34%" cy="30%" r="68%">
+            <stop offset="55%" stop-color="rgba(0,0,0,0)" />
+            <stop offset="100%" stop-color="rgba(4,9,18,0.68)" />
+          </radialGradient>
+          <!-- 大陆与 7 国亮点复用模板（宽 180 实现无缝循环） -->
+          <g id="world-tile">
+            <!-- 北美 / 南美 / 欧洲 / 非洲 / 亚洲 / 日本 / 澳洲 -->
+            <path d="M16,24 L36,19 L49,26 L44,38 L35,44 L29,48 L23,41 L19,33 Z" fill="#38BDF8" fill-opacity="0.32" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="0.6" />
+            <path d="M38,50 L49,53 L54,64 L48,79 L42,84 L38,73 L35,60 Z" fill="#38BDF8" fill-opacity="0.32" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="0.6" />
+            <path d="M77,22 L94,20 L102,27 L96,35 L84,36 L77,31 Z" fill="#38BDF8" fill-opacity="0.32" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="0.6" />
+            <path d="M78,39 L95,38 L105,49 L101,64 L93,76 L86,74 L82,58 L75,49 Z" fill="#38BDF8" fill-opacity="0.32" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="0.6" />
+            <path d="M102,21 L133,19 L149,27 L151,39 L140,47 L127,51 L115,47 L105,40 L100,32 Z" fill="#38BDF8" fill-opacity="0.32" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="0.6" />
+            <path d="M153,33 L157,36 L154,41 L151,38 Z" fill="#38BDF8" fill-opacity="0.45" stroke="#38BDF8" stroke-width="0.5" />
+            <path d="M138,62 L154,61 L159,70 L152,77 L141,75 L136,68 Z" fill="#38BDF8" fill-opacity="0.32" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="0.6" />
+            <!-- 7 大核心市场橙色高亮节点 (US, CA, UK, FR, DE, JP, AU) -->
+            <circle cx="32" cy="35" r="1.9" fill="#FB923C" />
+            <circle cx="30" cy="26" r="1.6" fill="#FB923C" />
+            <circle cx="81" cy="27" r="1.6" fill="#FB923C" />
+            <circle cx="84" cy="31" r="1.6" fill="#FB923C" />
+            <circle cx="89" cy="29" r="1.6" fill="#FB923C" />
+            <circle cx="154" cy="37" r="1.7" fill="#FB923C" />
+            <circle cx="149" cy="70" r="1.7" fill="#FB923C" />
+          </g>
+        </defs>
+
+        <!-- 外围微弱大气光环 -->
+        <circle cx="50" cy="50" r="47.5" fill="none" stroke="#38BDF8" stroke-opacity="0.22" stroke-width="0.8" />
+
+        <!-- 地球本体 -->
+        <circle cx="50" cy="50" r="45" fill="url(#ocean-grad)" />
+
+        <!-- 经纬参考网格 + 旋转陆地 -->
+        <g clip-path="url(#globe-clip)">
+          <ellipse cx="50" cy="50" rx="45" ry="15" fill="none" stroke="#38BDF8" stroke-opacity="0.14" stroke-width="0.6" />
+          <ellipse cx="50" cy="50" rx="45" ry="31" fill="none" stroke="#38BDF8" stroke-opacity="0.12" stroke-width="0.6" />
+          <ellipse cx="50" cy="50" rx="22" ry="45" fill="none" stroke="#38BDF8" stroke-opacity="0.14" stroke-width="0.6" />
+          <line x1="5" y1="50" x2="95" y2="50" stroke="#38BDF8" stroke-opacity="0.16" stroke-width="0.6" />
+          <line x1="50" y1="5" x2="50" y2="95" stroke="#38BDF8" stroke-opacity="0.16" stroke-width="0.6" />
+
+          <!-- 两份无缝拼接的大陆向左循环滚动 -->
+          <g class="globe-spin">
+            <use href="#world-tile" x="0" y="0" />
+            <use href="#world-tile" x="180" y="0" />
+          </g>
+
+          <!-- 3D 球面光影遮罩 -->
+          <circle cx="50" cy="50" r="45" fill="url(#sphere-shade)" />
+        </g>
+
+        <!-- 球体精致亮青描边 -->
+        <circle cx="50" cy="50" r="45" fill="none" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1.1" />
+      </svg>
+    </div>
 
     <div class="card">
       <div class="card-title cyan">10+ Years</div>
@@ -107,7 +208,7 @@
     const cards = Array.from(document.querySelectorAll(".card"));
     const ring = document.getElementById("orbit-ring");
 
-    // 转一圈的秒数（数字越大转得越慢，推荐 16~24）
+    // 卡片公转一圈的秒数（数字越大越慢）
     const DURATION_SEC = 60;
     let angle = 0;
     let isPaused = false;
@@ -131,9 +232,8 @@
       const maxCardW = Math.max(...cards.map(c => c.offsetWidth));
       const maxCardH = Math.max(...cards.map(c => c.offsetHeight));
 
-      // 自动计算轨道半径，保证无论在 Tableau 里拉多大都不会裁切卡片
-      const rx = Math.max(50, (w - maxCardW) / 2 - 24);
-      const ry = Math.max(14, (h - maxCardH) / 2 - 16);
+      const rx = Math.max(60, (w - maxCardW) / 2 - 24);
+      const ry = Math.max(16, (h - maxCardH) / 2 - 14);
 
       ring.style.width = `${rx * 2}px`;
       ring.style.height = `${ry * 2}px`;
@@ -143,15 +243,18 @@
         const x = rx * Math.cos(theta);
         const y = ry * Math.sin(theta);
 
-        // 近大远小 + 景深透明度（sin=1 在正前方，sin=-1 在后方）
-        const depth = (Math.sin(theta) + 1) / 2;
-        const scale = 0.86 + depth * 0.16;
-        const opacity = 0.52 + depth * 0.48;
+        const sinVal = Math.sin(theta);
+        const depth = (sinVal + 1) / 2; // 0 = 最远后方, 1 = 最近前方
+        const scale = 0.84 + depth * 0.18;
+        const opacity = 0.48 + depth * 0.52;
+
+        // 严格区分地球前方(z>=12)与地球后方(z<=10)，形成真实 3D 环绕遮挡
+        const z = sinVal >= 0 ? 12 + Math.round(depth * 10) : 2 + Math.round(depth * 8);
 
         card.style.transform =
           `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(3)})`;
         card.style.opacity = opacity.toFixed(3);
-        card.style.zIndex = Math.round(depth * 20) + 1;
+        card.style.zIndex = z;
       });
 
       requestAnimationFrame(animate);
