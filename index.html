@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAM Scope Orbit</title>
+  <style>
+    :root {
+      /* 如果嵌入后发现底色和你的 Dashboard 略有色差，改这里即可 */
+      --bg: #0F1117;
+      --card-bg: #1A1D24;
+      --border: #2D333B;
+      --text-main: #F3F4F6;
+      --text-sub: #9CA3AF;
+      --cyan: #38BDF8;
+      --amber: #FB923C;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      user-select: none;
+    }
+
+    #stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 若隐若现的轨道参考线 */
+    #orbit-ring {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1px dashed rgba(56, 189, 248, 0.18);
+      pointer-events: none;
+    }
+
+    .card {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: clamp(230px, 28vw, 320px);
+      padding: 14px 18px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+      cursor: default;
+      will-change: transform, opacity;
+    }
+
+    .card:hover {
+      border-color: var(--cyan);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.22);
+    }
+
+    .card-title {
+      font-size: clamp(15px, 1.5vw, 19px);
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      margin-bottom: 5px;
+    }
+
+    .cyan  { color: var(--cyan); }
+    .amber { color: var(--amber); }
+    .light { color: var(--text-main); }
+
+    .card-desc {
+      font-size: clamp(11px, 1vw, 12.5px);
+      line-height: 1.45;
+      color: var(--text-sub);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div id="orbit-ring"></div>
+
+    <div class="card">
+      <div class="card-title cyan">10+ Years</div>
+      <div class="card-desc">44 DDR4 &amp; 20 DDR5 Quarters (2016 Q1 – 2026 Q4)</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title amber">400+ Verified Price Points</div>
+      <div class="card-desc">Standardised to USD/GB &amp; Local Currency Indices</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title light">7 Major Markets</div>
+      <div class="card-desc">US, Canada, UK, France, Germany, Japan &amp; Australia</div>
+    </div>
+  </div>
+
+  <script>
+    const cards = Array.from(document.querySelectorAll(".card"));
+    const ring = document.getElementById("orbit-ring");
+
+    // 转一圈的秒数（数字越大转得越慢，推荐 16~24）
+    const DURATION_SEC = 35;
+    let angle = 0;
+    let isPaused = false;
+    let lastTime = performance.now();
+
+    cards.forEach((card) => {
+      card.addEventListener("mouseenter", () => { isPaused = true; });
+      card.addEventListener("mouseleave", () => { isPaused = false; });
+    });
+
+    function animate(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.1);
+      lastTime = now;
+
+      if (!isPaused) {
+        angle += (Math.PI * 2 / DURATION_SEC) * dt;
+      }
+
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const maxCardW = Math.max(...cards.map(c => c.offsetWidth));
+      const maxCardH = Math.max(...cards.map(c => c.offsetHeight));
+
+      // 自动计算轨道半径，保证无论在 Tableau 里拉多大都不会裁切卡片
+      const rx = Math.max(50, (w - maxCardW) / 2 - 24);
+      const ry = Math.max(14, (h - maxCardH) / 2 - 16);
+
+      ring.style.width = `${rx * 2}px`;
+      ring.style.height = `${ry * 2}px`;
+
+      cards.forEach((card, i) => {
+        const theta = angle + (i * Math.PI * 2) / cards.length;
+        const x = rx * Math.cos(theta);
+        const y = ry * Math.sin(theta);
+
+        // 近大远小 + 景深透明度（sin=1 在正前方，sin=-1 在后方）
+        const depth = (Math.sin(theta) + 1) / 2;
+        const scale = 0.86 + depth * 0.16;
+        const opacity = 0.52 + depth * 0.48;
+
+        card.style.transform =
+          `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(3)})`;
+        card.style.opacity = opacity.toFixed(3);
+        card.style.zIndex = Math.round(depth * 20) + 1;
+      });
+
+      requestAnimationFrame(animate);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
